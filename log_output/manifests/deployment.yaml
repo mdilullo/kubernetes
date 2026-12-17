@@ -1,19 +1,19 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: log_output
+  name: log-output
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: log_output
+      app: log-output
   template:
     metadata:
       labels:
-        app: log_output
+        app: log-output
     spec:
       containers:
-        - name: log_output
+        - name: log-output
           image: log_output:1.0
           imagePullPolicy: IfNotPresent
           ports:

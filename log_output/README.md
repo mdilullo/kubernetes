@@ -1,6 +1,15 @@
 # log_output
 
-Node.js app for exercise 1.1: generates a random string on startup, stores it in memory and prints it every 5 seconds with a timestamp. It answers `pong N` (request counter) on port 3000.
+Node.js app for exercise 1.1 (and its declarative manifests for exercise 1.3): generates a random string on startup, stores it in memory and prints it every 5 seconds with a timestamp. It answers `pong N` (request counter) on port 3000.
+
+## Manifests (exercise 1.3)
+
+The deployment and service are declarative files in `manifests/`:
+
+- `manifests/deployment.yaml`: 2 replicas running `log_output:1.0`.
+- `manifests/service.yaml`: NodePort service exposing port 80 → 3000 on node port 30080.
+
+Kubernetes resource names cannot contain underscores, so the Deployment is named `log-output`, the Service `log-output-svc` and the label `app=log-output` (the folder stays `log_output`).
 
 ## Run locally
 
@@ -16,8 +25,16 @@ docker run --rm -p 3000:3000 log_output:1.0
 k3d cluster create mycluster -p 30080:30080@loadbalancer
 k3d image import log_output:1.0 -c mycluster
 kubectl apply -f manifests/
-kubectl logs -l app=log_output -f
+kubectl logs -l app=log-output -f
 curl localhost:30080
+```
+
+## Restart and follow logs (exercise 1.3)
+
+```sh
+kubectl rollout restart deployment/log-output
+kubectl rollout status deployment/log-output
+kubectl logs -l app=log-output -f --prefix
 ```
 
 ## Clean up
