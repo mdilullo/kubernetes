@@ -56,7 +56,7 @@ fi
 
 repo="$(gh repo view --json nameWithOwner --jq .nameWithOwner)"
 chapter="Chapter $(( ${ex%%.*} + 1 ))"
-row="- [$ex.](https://github.com/$repo/tree/main/$dir)"
+row="- [$ex.](https://github.com/$repo/tree/$ex/$dir)"
 add_row "$chapter" "$row"
 
 git commit -qm "Exercise $ex" README.md
