@@ -1,88 +1,88 @@
-# Cap. 2 · 1: First deploy
+# Ch. 2 / 1: First deploy
 
-Fuente: [DevOps with Kubernetes 2026 – Chapter 2: First deploy](https://courses.mooc.fi/org/uh-cs/courses/devops-with-kubernetes-2026/chapter-2/first-deploy)
+Source: [DevOps with Kubernetes 2026 - Chapter 2: First deploy](https://courses.mooc.fi/org/uh-cs/courses/devops-with-kubernetes-2026/chapter-2/first-deploy)
 
-## Resumen en 4 ideas
+## Summary in 4 ideas
 
-1. **Microservicios**: servicios chicos y autónomos que trabajan juntos (lo opuesto es el **monolito**). Usarlos solo "cuando hay una muy buena razón".
-2. **Kubernetes (K8s)**: orquestador de contenedores. Declarás "quiero 6 copias de este proceso con X recursos" y el clúster se encarga de arrancarlas, reiniciarlas y conectarlas.
-3. **Clúster local con k3d**: k3d levanta K3s (un Kubernetes liviano) dentro de contenedores Docker; con **kubectl** le hablás al clúster.
-4. **Primer deploy**: un **Deployment** crea un **ReplicaSet**, que mantiene la cantidad de **Pods** pedida. Lo correcto es definirlo en un **YAML** y aplicarlo (enfoque **declarativo**).
+1. **Microservices**: small, autonomous services that work together (the opposite is a **monolith**). Use them only "when there is a very good reason".
+2. **Kubernetes (K8s)**: container orchestrator. You declare "I want 6 copies of this process with X resources" and the cluster starts, restarts and connects them.
+3. **Local cluster with k3d**: k3d runs K3s (a lightweight Kubernetes) inside Docker containers; you talk to the cluster with **kubectl**.
+4. **First deploy**: a **Deployment** creates a **ReplicaSet**, which keeps the requested number of **Pods**. The right way is to define it in a **YAML** file and apply it (declarative approach).
 
-## Cuadro sinóptico
+## Overview diagram
 
 ```mermaid
 flowchart LR
-    R["First deploy<br/>Cap. 2"]
-    R --> M["<b>Microservicios</b><br/>Servicios chicos y autónomos (≠ monolito)<br/>Razones: deploy independiente, datos aislados,<br/>reflejar la organización"]
-    R --> K["<b>Kubernetes (K8s)</b><br/>Orquestador: arranca, reinicia, conecta y vigila contenedores<br/>Declarás el estado deseado; N máquinas como una sola"]
-    R --> C["<b>Clúster local: k3d + kubectl</b><br/>Nodos = contenedores Docker con K3s<br/>Server node: control plane y API · Agent node: corre pods"]
-    R --> O["<b>Objetos: Deployment → ReplicaSet → Pod</b><br/>Deployment: imagen y cantidad · ReplicaSet: mantiene N<br/>Pod: 1..N contenedores con red y disco compartidos; efímero"]
-    R --> D["<b>Configuración declarativa (YAML)</b><br/>manifests/deployment.yaml + kubectl apply<br/>Actualizar = tag nuevo + apply · delete = antipatrón"]
+    R["First deploy<br/>Ch. 2"]
+    R --> M["<b>Microservices</b><br/>Small, autonomous services (not a monolith)<br/>Reasons: independent deploy, isolated data,<br/>mirroring the organization"]
+    R --> K["<b>Kubernetes (K8s)</b><br/>Orchestrator: starts, restarts, connects and watches containers<br/>You declare the desired state; N machines as one"]
+    R --> C["<b>Local cluster: k3d + kubectl</b><br/>Nodes = Docker containers running K3s<br/>Server node: control plane and API / Agent node: runs pods"]
+    R --> O["<b>Objects: Deployment -> ReplicaSet -> Pod</b><br/>Deployment: image and count / ReplicaSet: keeps N<br/>Pod: 1..N containers sharing network and disk; ephemeral"]
+    R --> D["<b>Declarative configuration (YAML)</b><br/>manifests/deployment.yaml + kubectl apply<br/>Update = new tag + apply / delete = anti-pattern"]
     style O stroke-width:3px
 ```
 
-## Comandos clave
+## Key commands
 
-| Para qué | Comando |
+| Purpose | Command |
 | --- | --- |
-| Crear clúster con 2 agentes | `k3d cluster create -a 2` |
-| Parar / arrancar / borrar el clúster | `k3d cluster stop` · `k3d cluster start` · `k3d cluster delete` |
-| Ver los nodos (son contenedores) | `docker ps` |
-| Ver la kubeconfig | `k3d kubeconfig get k3s-default` |
-| Elegir el clúster en kubectl | `kubectl config use-context k3d-k3s-default` |
-| Comprobar conexión | `kubectl cluster-info` |
-| Deploy imperativo (solo para probar) | `kubectl create deployment hashgenerator-dep --image=jakousa/dwk-app1` |
-| Listar objetos | `kubectl get pods` · `kubectl get deployments` |
-| Ver logs de un pod | `kubectl logs -f <nombre-del-pod>` |
-| Explicar un recurso | `kubectl explain pod` |
-| Aplicar / borrar un manifest | `kubectl apply -f manifests/deployment.yaml` · `kubectl delete -f ...` |
-| Usar una imagen local (solo k3d) | `k3d image import <imagen>` + `imagePullPolicy: IfNotPresent` |
-| Autocompletado | `source <(kubectl completion bash)` |
+| Create a cluster with 2 agents | `k3d cluster create -a 2` |
+| Stop / start / delete the cluster | `k3d cluster stop` / `k3d cluster start` / `k3d cluster delete` |
+| List the nodes (they are containers) | `docker ps` |
+| Show the kubeconfig | `k3d kubeconfig get k3s-default` |
+| Select the cluster in kubectl | `kubectl config use-context k3d-k3s-default` |
+| Check the connection | `kubectl cluster-info` |
+| Imperative deploy (testing only) | `kubectl create deployment hashgenerator-dep --image=jakousa/dwk-app1` |
+| List objects | `kubectl get pods` / `kubectl get deployments` |
+| Show pod logs | `kubectl logs -f <pod-name>` |
+| Explain a resource | `kubectl explain pod` |
+| Apply / delete a manifest | `kubectl apply -f manifests/deployment.yaml` / `kubectl delete -f ...` |
+| Use a local image (k3d only) | `k3d image import <image>` + `imagePullPolicy: IfNotPresent` |
+| Autocompletion | `source <(kubectl completion bash)` |
 
-**Flujo para actualizar la app:** `docker build -t <imagen>:<tag-nuevo>` → `docker push <imagen>:<tag-nuevo>` → cambiar el tag en `deployment.yaml` → `kubectl apply -f manifests/deployment.yaml`. Si el tag no cambia, Kubernetes no actualiza nada.
+**Flow to update the app:** `docker build -t <image>:<new-tag>` -> `docker push <image>:<new-tag>` -> change the tag in `deployment.yaml` -> `kubectl apply -f manifests/deployment.yaml`. If the tag does not change, Kubernetes does not update anything.
 
-## Imperativo vs. declarativo
+## Imperative vs. declarative
 
-| | Imperativo | Declarativo |
+| | Imperative | Declarative |
 | --- | --- | --- |
-| Qué decís | Cómo **cambiar** el estado | Cómo **tiene que ser** el estado |
-| Ejemplo | `kubectl scale ... --replicas=4` | `replicas: 4` en el YAML + `apply` |
-| Queda registrado | No (solo en tu historial de terminal) | Sí, en un archivo versionado en Git |
-| Riesgo | Baja el *bus factor*: solo vos sabés qué corriste | El equipo ve el estado en los archivos |
+| What you say | How to **change** the state | How the state **must be** |
+| Example | `kubectl scale ... --replicas=4` | `replicas: 4` in the YAML + `apply` |
+| Keeps a record | No (only in your terminal history) | Yes, in a file versioned in Git |
+| Risk | Lowers the *bus factor*: only you know what you ran | The team sees the state in the files |
 
 ```yaml
 apiVersion: apps/v1
-kind: Deployment            # tipo de objeto
+kind: Deployment            # object type
 metadata:
-  name: hashgenerator-dep   # nombre del Deployment
+  name: hashgenerator-dep   # Deployment name
 spec:
-  replicas: 1               # cuántos pods queremos
+  replicas: 1               # how many pods we want
   selector:
     matchLabels:
-      app: hashgenerator    # qué pods controla (por etiqueta)
-  template:                 # molde de cada pod
+      app: hashgenerator    # which pods it controls (by label)
+  template:                 # template for each pod
     metadata:
       labels:
         app: hashgenerator
     spec:
       containers:
         - name: hashgenerator
-          image: jakousa/dwk-app1:b7fc18de2376da80ff0cfc72cf581a9f94d10e64   # tag fijo
+          image: jakousa/dwk-app1:b7fc18de2376da80ff0cfc72cf581a9f94d10e64   # pinned tag
 ```
 
-- **Importante:** para actualizar, `apply` sobre lo existente; Kubernetes hace un *rolling update* (cambia los pods de a poco, sin caída). `delete` es un antipatrón, solo como último recurso.
-- **Importante:** usá tags concretos, no `latest`; el tag nuevo es lo que le avisa a Kubernetes que hay una imagen nueva.
+- **Important:** to update, `apply` on top of what exists; Kubernetes does a *rolling update* (replaces pods gradually, no downtime). `delete` is an anti-pattern, only as a last resort.
+- **Important:** use concrete tags, not `latest`; the new tag is what tells Kubernetes there is a new image.
 
-## Preguntas de repaso
+## Review questions
 
-1. ¿Cuáles son las 3 razones principales para usar microservicios según Newman y Fowler?
-2. ¿Qué resuelve un orquestador que no resuelve `docker run`?
-3. ¿Qué diferencia hay entre un *server node* y un *agent node*?
-4. Si borrás un pod a mano, ¿qué objeto lo vuelve a crear y por qué?
-5. ¿Por qué no deberías editar el ReplicaSet directamente?
-6. Aplicaste un `deployment.yaml` nuevo y la app no cambió. ¿Cuál es la causa más probable?
-7. ¿Por qué `kubectl delete` es un antipatrón para actualizar?
-8. ¿Qué archivo usa kubectl para saber a qué clúster conectarse y dónde está por defecto?
+1. What are the 3 main reasons for using microservices according to Newman and Fowler?
+2. What does an orchestrator solve that `docker run` does not?
+3. What is the difference between a *server node* and an *agent node*?
+4. If you delete a pod by hand, which object recreates it and why?
+5. Why should you not edit the ReplicaSet directly?
+6. You applied a new `deployment.yaml` and the app did not change. What is the most likely cause?
+7. Why is `kubectl delete` an anti-pattern for updating?
+8. Which file does kubectl use to know which cluster to connect to, and where is it by default?
 
-**Ejercicios de esta página:** 1.1 (Log output), 1.2 (proyecto: servidor con `PORT`), 1.3 (Log output con manifest), 1.4 (`deployment.yaml` del proyecto).
+**Exercises on this page:** 1.1 (Log output), 1.2 (project: server with `PORT`), 1.3 (Log output with manifest), 1.4 (project `deployment.yaml`).
