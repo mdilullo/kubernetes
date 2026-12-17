@@ -1,6 +1,14 @@
 # the_project
 
-Node.js web server for exercise 1.2: prints `Server started in port NNNN` on startup and listens on the port given by the `PORT` environment variable (3000 by default).
+Node.js web server for exercise 1.2 (and its `deployment.yaml` for exercise 1.4): prints `Server started in port NNNN` on startup and listens on the port given by the `PORT` environment variable (3000 by default).
+
+## Manifests (exercise 1.4)
+
+`manifests/deployment.yaml` defines the Deployment for the project:
+
+- 1 replica running `the_project:1.0`.
+- Environment variable `PORT=3000` on the container.
+- Container port 3000 exposed inside the cluster. A Service/Ingress is not included yet.
 
 ## Run locally
 
