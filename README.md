@@ -10,6 +10,7 @@ Cada link apunta a la carpeta de la aplicación tal como quedó en el release de
 
 | Ejercicio | Release |
 |-----------|---------|
+| 1.1 | [first-deploy](https://github.com/mdilullo/kubernetes/tree/1.1/first-deploy) |
 <!-- ejercicios -->
 
 ## Organización
