@@ -54,7 +54,7 @@ if git rev-parse -q --verify "refs/tags/$ex" >/dev/null; then
   echo "Tag $ex already exists" >&2; exit 1
 fi
 
-repo="$(gh repo view --json url --jq .url)"
+repo="$(gh repo view --json nameWithOwner --jq .nameWithOwner)"
 chapter="Chapter $(( ${ex%%.*} + 1 ))"
 row="- [$ex.](https://github.com/$repo/tree/main/$dir)"
 add_row "$chapter" "$row"
