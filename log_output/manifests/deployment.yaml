@@ -1,20 +1,20 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: first-deploy
+  name: log_output
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: first-deploy
+      app: log_output
   template:
     metadata:
       labels:
-        app: first-deploy
+        app: log_output
     spec:
       containers:
-        - name: first-deploy
-          image: first-deploy:1.0
+        - name: log_output
+          image: log_output:1.0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3000
