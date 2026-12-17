@@ -1,0 +1,11 @@
+node_modules/
+__pycache__/
+.venv/
+dist/
+build/
+.env
+*.log
+kubeconfig*
+*.key
+*.pem
+.DS_Store
