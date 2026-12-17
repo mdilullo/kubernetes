@@ -1,36 +1,36 @@
 # DevOps with Kubernetes 2026
 
-Ejercicios del curso [DevOps with Kubernetes](https://courses.mooc.fi/org/uh-cs/courses/devops-with-kubernetes-2026) (MOOC.fi, Universidad de Helsinki).
+Exercises for the [DevOps with Kubernetes](https://courses.mooc.fi/org/uh-cs/courses/devops-with-kubernetes-2026) course (MOOC.fi, University of Helsinki).
 
-Fecha límite: **31 de enero de 2027**. Ejercicios de los capítulos 2 a 6.
+Deadline: **January 31, 2027**. Exercises from chapters 2 to 6.
 
-## Ejercicios
+## Exercises
 
-Cada link apunta a la carpeta de la aplicación tal como quedó en el release de ese ejercicio.
+### Chapter 2
 
-| Ejercicio | Release |
-|-----------|---------|
-| 1.1 | [first-deploy](https://github.com/mdilullo/kubernetes/tree/1.1/first-deploy) |
-<!-- ejercicios -->
+- [1.1.](https://github.com/mdilullo/kubernetes/tree/main/log_output)
+- [1.2.](https://github.com/mdilullo/kubernetes/tree/main/the_project)
 
-## Organización
+## Layout
 
-- Una carpeta por aplicación, cada una con su código, sus manifiestos (`manifests/`) y su `README.md`.
-- Un release de GitHub por ejercicio, con el mismo número como tag (por ejemplo `1.1`).
+- One folder per application, each with its code, its manifests (`manifests/`) and its `README.md`.
+- One GitHub release per exercise, using the exercise number as the tag (for example `1.1`).
 
-## Herramientas locales
+## Local tools
 
 - Docker
 - [kubectl](https://kubernetes.io/docs/tasks/tools/)
-- [k3d](https://k3d.io/) para el cluster local
-- [GitHub CLI](https://cli.github.com/) (`gh auth login`), que usa el script de publicación
+- [k3d](https://k3d.io/) for the local cluster
+- [GitHub CLI](https://cli.github.com/) (`gh auth login`), used by the release script
 
-Para verificar que estén instaladas: `./scripts/check-env.sh`
+To check they are installed: `./scripts/check-env.sh`
 
-## Publicar un ejercicio
+## Publishing an exercise
 
-Con los cambios del ejercicio ya commiteados:
+With the exercise changes already committed:
 
 ```sh
-./scripts/release.sh 1.1 log_output
+./scripts/release.sh 1.2 the_project
 ```
+
+The script adds the exercise link under the right chapter and creates the release with the exercise number as the tag.

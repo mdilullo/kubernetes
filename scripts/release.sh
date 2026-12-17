@@ -1,27 +1,64 @@
 #!/usr/bin/env bash
-# Uso: ./scripts/release.sh <ejercicio> <carpeta>
-# Agrega el link al README, commitea, pushea y crea el release.
+# Usage: ./scripts/release.sh <exercise> <folder>
+# Adds the link to the README, commits, pushes and creates the release.
 set -euo pipefail
 
-[ $# -eq 2 ] || { echo "Uso: $0 <ejercicio> <carpeta>" >&2; exit 1; }
+# Adds "row" at the end of the "### chapter" section of the README
+# (or creates the section before "## Layout").
+add_row() {
+  local chapter="$1" row="$2" mode
+  if grep -qxF "### $chapter" README.md; then
+    mode=append
+  else
+    mode=create
+  fi
+  awk -v h="$chapter" -v row="$row" -v mode="$mode" '
+    mode == "create" && $0 == "## Layout" {
+      print "### " h
+      print ""
+      print row
+      print ""
+      print $0
+      next
+    }
+    mode == "append" && $0 == "### " h {
+      in_chapter = 1
+      next
+    }
+    in_chapter && /^#/ {
+      print row
+      print ""
+      in_chapter = 0
+      print $0
+      next
+    }
+    { print }
+    END {
+      if (in_chapter) print row
+    }
+  ' README.md > README.tmp
+  mv README.tmp README.md
+}
+
+[ $# -eq 2 ] || { echo "Usage: $0 <exercise> <folder>" >&2; exit 1; }
 ex="$1"
 dir="${2%/}"
 cd "$(dirname "$0")/.."
 
-[[ "$ex" =~ ^[0-9]+\.[0-9]+$ ]] || { echo "Ejercicio inválido: $ex" >&2; exit 1; }
-[ -d "$dir" ] || { echo "No existe la carpeta $dir" >&2; exit 1; }
-[ -z "$(git status --porcelain)" ] || { echo "Hay cambios sin commitear" >&2; exit 1; }
-command -v gh >/dev/null || { echo "Falta GitHub CLI (gh)" >&2; exit 1; }
+[[ "$ex" =~ ^[0-9]+\.[0-9]+$ ]] || { echo "Invalid exercise: $ex" >&2; exit 1; }
+[ -d "$dir" ] || { echo "Folder $dir does not exist" >&2; exit 1; }
+[ -z "$(git status --porcelain)" ] || { echo "There are uncommitted changes" >&2; exit 1; }
+command -v gh >/dev/null || { echo "GitHub CLI (gh) is missing" >&2; exit 1; }
 gh auth status >/dev/null
 if git rev-parse -q --verify "refs/tags/$ex" >/dev/null; then
-  echo "El tag $ex ya existe" >&2; exit 1
+  echo "Tag $ex already exists" >&2; exit 1
 fi
 
 repo="$(gh repo view --json url --jq .url)"
-row="| $ex | [$dir]($repo/tree/$ex/$dir) |"
-awk -v row="$row" '$0 == "<!-- ejercicios -->" { print row } { print }' README.md > README.tmp
-mv README.tmp README.md
+chapter="Chapter $(( ${ex%%.*} + 1 ))"
+row="- [$ex.](https://github.com/$repo/tree/main/$dir)"
+add_row "$chapter" "$row"
 
-git commit -qm "Ejercicio $ex" README.md
+git commit -qm "Exercise $ex" README.md
 git push -q origin HEAD
-gh release create "$ex" --target "$(git rev-parse HEAD)" --title "$ex" --notes "Ejercicio $ex"
+gh release create "$ex" --target "$(git rev-parse HEAD)" --title "$ex" --notes "Exercise $ex"
