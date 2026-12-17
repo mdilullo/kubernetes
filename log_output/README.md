@@ -7,7 +7,7 @@ Node.js app for exercise 1.1 (and its declarative manifests for exercise 1.3): g
 The deployment and service are declarative files in `manifests/`:
 
 - `manifests/deployment.yaml`: 2 replicas running `log_output:1.0`.
-- `manifests/service.yaml`: NodePort service exposing port 80 → 3000 on node port 30080.
+- `manifests/service.yaml`: NodePort service exposing port 80 to 3000 on node port 30080.
 
 Kubernetes resource names cannot contain underscores, so the Deployment is named `log-output`, the Service `log-output-svc` and the label `app=log-output` (the folder stays `log_output`).
 
