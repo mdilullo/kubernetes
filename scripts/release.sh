@@ -3,8 +3,8 @@
 # Creates the tag/release and adds the exercise link to the README.
 set -euo pipefail
 
-# Adds "row" at the end of the "### chapter" section of the README
-# (or creates the section before "## Layout").
+# Adds "row" to the "### chapter" section of the README, keeping the
+# exercises in numeric order (or creates the section before "## Layout").
 add_row() {
   local chapter="$1" row="$2" mode
   if grep -qxF "### $chapter" README.md; then
@@ -13,6 +13,12 @@ add_row() {
     mode=create
   fi
   awk -v h="$chapter" -v row="$row" -v mode="$mode" '
+    # "- [1.10.](...)" -> 1010, so 1.10 sorts after 1.9
+    function ver(s,    t, a) {
+      t = substr(s, index(s, "[") + 1)
+      split(t, a, ".")
+      return a[1] * 1000 + a[2]
+    }
     mode == "create" && $0 == "## Layout" {
       print "### " h
       print ""
@@ -27,7 +33,7 @@ add_row() {
       next
     }
     in_chapter && /^#/ {
-      print row
+      if (!done) print row
       print ""
       in_chapter = 0
       print $0
@@ -40,12 +46,16 @@ add_row() {
     in_chapter {
       for (i = 0; i < blanks; i++) print ""
       blanks = 0
+      if (!done && /^- \[/ && ver($0) > ver(row)) {
+        print row
+        done = 1
+      }
       print $0
       next
     }
     { print }
     END {
-      if (in_chapter) print row
+      if (in_chapter && !done) print row
     }
   ' README.md > README.tmp
   mv README.tmp README.md
