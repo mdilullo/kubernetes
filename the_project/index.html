@@ -8,12 +8,57 @@
     body { font-family: system-ui, sans-serif; max-width: 50rem; margin: 3rem auto; padding: 0 1rem; line-height: 1.5; }
     code { background: #f0f0f0; padding: 0.1rem 0.3rem; border-radius: 3px; }
     img { max-width: 100%; height: auto; border-radius: 6px; }
+    form { display: flex; gap: 0.5rem; margin: 1rem 0; }
+    input[type="text"] { flex: 1; padding: 0.5rem; font: inherit; border: 1px solid #999; border-radius: 4px; }
+    input[type="text"].invalid { border-color: #c00; }
+    button { padding: 0.5rem 1rem; font: inherit; cursor: pointer; }
+    ul { padding-left: 1.2rem; }
+    li { margin: 0.25rem 0; }
+    .hint { color: #666; font-size: 0.9rem; }
+    .hint.error { color: #c00; }
   </style>
 </head>
 <body>
   <h1>the_project</h1>
   <p>Hello from the DevOps with Kubernetes 2026 course project.</p>
   <p>Node.js web server for <code>the_project</code>.</p>
+
+  <h2>Todos</h2>
+  <form id="todo-form">
+    <input id="todo-input" type="text" placeholder="New todo (max 140 characters)" maxlength="140" autocomplete="off">
+    <button type="submit">Send</button>
+  </form>
+  <p id="todo-hint" class="hint">0/140</p>
+  <ul id="todo-list">
+    <li>Learn Kubernetes basics</li>
+    <li>Deploy the project to k3d</li>
+    <li>Cache the image on a persistent volume</li>
+  </ul>
+
   <img id="pic" src="/image" alt="Random picture from Lorem Picsum">
+
+  <script>
+    const MAX = 140;
+    const input = document.getElementById("todo-input");
+    const hint = document.getElementById("todo-hint");
+    const form = document.getElementById("todo-form");
+
+    function updateHint() {
+      const len = input.value.length;
+      const tooLong = len > MAX;
+      input.classList.toggle("invalid", tooLong);
+      hint.classList.toggle("error", tooLong);
+      hint.textContent = tooLong
+        ? `${len}/${MAX} — too long, max ${MAX} characters`
+        : `${len}/${MAX}`;
+    }
+
+    input.addEventListener("input", updateHint);
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      updateHint();
+    });
+    updateHint();
+  </script>
 </body>
 </html>

@@ -50,6 +50,14 @@ curl -o img.jpg localhost:8081/image
 
 Note: `the-project-ingress` claims `/`, so don't deploy it alongside `log-output-ingress` (also `/`).
 
+## Manifests (exercise 1.13)
+
+The page now has a todo UI (still static, no backend yet):
+
+- An `<input type="text" maxlength="140">` with a live `N/140` counter; the submit button is disabled while the input is over 140 characters (the `maxlength` attribute also stops longer input in the browser).
+- A `Send` button (`type="submit"`) inside the form — for now it only prevents the default submit and updates the counter.
+- A hardcoded list of existing todos (`Learn Kubernetes basics`, `Deploy the project to k3d`, `Cache the image on a persistent volume`).
+
 ## Run locally
 
 ```sh
