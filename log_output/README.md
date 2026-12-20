@@ -1,6 +1,6 @@
 # log_output
 
-Node.js app for exercise 1.1 (and its declarative manifests for exercise 1.3): generates a random string on startup, stores it in memory and prints it every 5 seconds with a timestamp. It answers `pong N` (request counter) on port 3000.
+Node.js app for exercise 1.1 (and its declarative manifests for exercise 1.3): generates a random string on startup, stores it in memory and prints it every 5 seconds with a timestamp. It answers `pong N` (request counter) on port 3000, and `/status` returns the current timestamp and the random string.
 
 ## Manifests (exercise 1.3)
 
@@ -10,6 +10,18 @@ The deployment and service are declarative files in `manifests/`:
 - `manifests/service.yaml`: NodePort service exposing port 80 to 3000 on node port 30080.
 
 Kubernetes resource names cannot contain underscores, so the Deployment is named `log-output`, the Service `log-output-svc` and the label `app=log-output` (the folder stays `log_output`).
+
+## Manifests (exercise 1.7)
+
+- `GET /status` returns `<timestamp>: <random string>` in plain text (the same random string generated at startup and kept in memory).
+- `manifests/ingress.yaml`: Ingress `log-output-ingress` routing `/` to `log-output-svc` port 80, served by the cluster's Traefik ingress controller on port 8081 of the k3d load balancer.
+
+```sh
+k3d cluster create mycluster -p 8081:80@loadbalancer
+k3d image import log_output:1.0 -c mycluster
+kubectl apply -f manifests/
+curl localhost:8081/status
+```
 
 ## Run locally
 

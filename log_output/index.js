@@ -9,9 +9,17 @@ const randomString = crypto.randomBytes(8).toString("hex");
 let requests = 0;
 
 const server = http.createServer((req, res) => {
+  const timestamp = new Date().toISOString();
+  if (req.url === "/status") {
+    const body = `${timestamp}: ${randomString}`;
+    console.log(body);
+    res.writeHead(200, { "Content-Type": "text/plain" });
+    res.end(body);
+    return;
+  }
   requests += 1;
   const body = `pong ${requests}`;
-  console.log(`${new Date().toISOString()}: ${body}`);
+  console.log(`${timestamp}: ${body}`);
   res.writeHead(200, { "Content-Type": "text/plain" });
   res.end(body);
 });
