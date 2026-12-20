@@ -14,6 +14,7 @@ Deadline: **January 31, 2027**. Exercises from chapters 2 to 6.
 - [1.4.](https://github.com/mdilullo/kubernetes/tree/1.4/the_project)
 - [1.5.](https://github.com/mdilullo/kubernetes/tree/1.5/the_project)
 - [1.6.](https://github.com/mdilullo/kubernetes/tree/1.6/the_project)
+- [1.8.](https://github.com/mdilullo/kubernetes/tree/1.8/the_project)
 
 ## Layout
 
