@@ -53,6 +53,18 @@ kubectl apply -f manifests/
 curl localhost:8081/
 ```
 
+## Manifests (exercise 1.11)
+
+- Both containers now mount the PersistentVolumeClaim `dwk-pvc` (`../volumes/volume.yaml`) at `/usr/src/app/files` instead of an `emptyDir`, so the volume persists across pod restarts and is shared with the `ping-pong` pod (written at `/usr/src/app/files/pongs`).
+- `GET /` returns the logged lines followed by `Ping / Pongs: N` (read from `PONGS_FILE`, default `/usr/src/app/files/pongs`; `0` if missing).
+- The PV is pinned to node `k3d-k3s-default-agent-0` via `nodeAffinity`, so the scheduler puts this pod and the `ping-pong` pod on the same node.
+
+```sh
+kubectl apply -f volumes/
+kubectl apply -f ping_pong/manifests/ -f log_output/manifests/
+curl localhost:8081/pingpong && curl localhost:8081/
+```
+
 ## Run locally
 
 ```sh

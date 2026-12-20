@@ -9,6 +9,12 @@ Node.js app for exercise 1.9: responds `pong N` to `GET /pingpong`, increasing a
 
 The Ingress lives in `log_output/manifests/ingress.yaml` (`log-output-ingress`), which routes `/pingpong` to `ping-pong-svc`.
 
+## Manifests (exercise 1.11)
+
+- `GET /pingpong` keeps an in-memory counter and also saves the next value to `/usr/src/app/files/pongs` (override with `FILE`). On startup the counter is restored from that file, so it survives pod restarts.
+- `manifests/deployment.yaml`: 1 replica using the PersistentVolumeClaim `dwk-pvc` from `../volumes/volume.yaml`, mounted at `/usr/src/app/files`.
+- The volume is pinned to node `k3d-k3s-default-agent-0` (the PV's `nodeAffinity`), which is also where the `log-output` pod lands, so both pods share the same file.
+
 ## Run locally
 
 ```sh
