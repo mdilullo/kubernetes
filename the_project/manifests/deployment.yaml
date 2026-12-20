@@ -12,6 +12,10 @@ spec:
       labels:
         app: the-project
     spec:
+      volumes:
+        - name: image-cache
+          persistentVolumeClaim:
+            claimName: the-project-pvc
       containers:
         - name: the-project
           image: the_project:1.0
@@ -19,5 +23,12 @@ spec:
           env:
             - name: PORT
               value: "3000"
+            - name: CACHE_DIR
+              value: /usr/src/app/cache
+            - name: IMAGE_TTL_MS
+              value: "600000"
+          volumeMounts:
+            - name: image-cache
+              mountPath: /usr/src/app/cache
           ports:
             - containerPort: 3000

@@ -1,6 +1,6 @@
 # the_project
 
-Node.js web server for exercise 1.2 (and its `deployment.yaml` for exercise 1.4): prints `Server started in port NNNN` on startup and listens on the port given by the `PORT` environment variable (3000 by default). `GET /` serves a simple HTML page (`index.html`), other paths return 404.
+Node.js web server for exercise 1.2 (and its `deployment.yaml` for exercise 1.4): prints `Server started in port NNNN` on startup and listens on the port given by the `PORT` environment variable (3000 by default). `GET /` serves a simple HTML page (`index.html`) with an image (`/image`), other paths return 404.
 
 ## Manifests (exercise 1.4)
 
@@ -32,6 +32,23 @@ curl localhost:8081
 ```
 
 Note: ingress paths from different Ingress resources must not overlap. The `log_output` ingress also claims `/`, so deploy either `the-project` or `log_output` on its own (or delete the other Ingress) until exercise 1.10 routes them by path.
+
+## Manifests (exercise 1.12)
+
+The project shows a random image from Lorem Picsum and caches it on a persistent volume.
+
+- `index.html`: adds `<img src="/image">`.
+- `GET /image`: serves the cached JPEG. If the cache is older than 10 minutes (`IMAGE_TTL_MS`, default 600000), the stale image is served once and a new one is fetched in the background; the next request gets the new image. On first start (no cache) the image is fetched before responding. Cache files: `CACHE_DIR/image.jpg` and `CACHE_DIR/image.json` (fetch timestamp).
+- `manifests/deployment.yaml`: mounts the PersistentVolumeClaim `the-project-pvc` (`../volumes/the-project-pvc.yaml`) at `/usr/src/app/cache`, so the image survives pod restarts/crashes without calling the API again.
+- `../volumes/the-project-pv.yaml`: the PV (`hostPath`, pinned to `k3d-k3s-default-agent-0`).
+
+```sh
+kubectl apply -f volumes/
+kubectl apply -f the_project/manifests/
+curl -o img.jpg localhost:8081/image
+```
+
+Note: `the-project-ingress` claims `/`, so don't deploy it alongside `log-output-ingress` (also `/`).
 
 ## Run locally
 
