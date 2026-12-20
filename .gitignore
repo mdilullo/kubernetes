@@ -9,3 +9,7 @@ kubeconfig*
 *.key
 *.pem
 .DS_Store
+
+# Local agent notes and course material (not published)
+CLAUDE.md
+curso/
