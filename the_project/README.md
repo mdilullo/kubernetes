@@ -8,7 +8,14 @@ Node.js web server for exercise 1.2 (and its `deployment.yaml` for exercise 1.4)
 
 - 1 replica running `the_project:1.0`.
 - Environment variable `PORT=3000` on the container.
-- Container port 3000 exposed inside the cluster. A Service/Ingress is not included yet.
+- Container port 3000 exposed inside the cluster.
+
+## Manifests (exercise 1.6)
+
+`manifests/service.yaml` defines a NodePort Service for the project:
+
+- `the-project-svc` selects pods with label `app=the-project`.
+- Exposes port 80 inside the cluster to container port 3000, on node port 30081.
 
 ## Run locally
 
@@ -21,10 +28,11 @@ docker run --rm -p 3000:3000 the_project:1.0
 ## Deploy to k3d
 
 ```sh
-k3d cluster create mycluster
+k3d cluster create mycluster -p 30081:30081@loadbalancer
 k3d image import the_project:1.0 -c mycluster
 kubectl apply -f manifests/
 kubectl logs -l app=the-project
+curl localhost:30081
 ```
 
 ## Verify in the cluster
