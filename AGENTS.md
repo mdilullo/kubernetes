@@ -21,7 +21,7 @@ Repo for the MOOC.fi "DevOps with Kubernetes 2026" course exercises (chapters 2-
 `./scripts/release.sh <exercise> <folder>` (e.g. `./scripts/release.sh 1.4 the_project`):
 - Requires committed changes (`git status --porcelain` must be clean) and an authenticated `gh`.
 - Tags the current HEAD with the exercise number (e.g. `1.4`), creates a GitHub release, pushes HEAD and the tag, and inserts a link row under `### Chapter N` in root `README.md` (chapter = major version + 1) as a follow-up commit `Exercise <ex>`.
-- The root README's exercise links point at `https://github.com/<repo>/tree/<tag>`, not `main`. Do not add a tag that already exists.
+- The root README's exercise links point at `https://github.com/<repo>/tree/<tag>/<folder>` (the release and the exercise folder, as the course requires), not `main`. Do not add a tag that already exists.
 
 ## Verification
 

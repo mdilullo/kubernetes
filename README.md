@@ -11,20 +11,13 @@ Deadline: **January 31, 2027**. Exercises from chapters 2 to 6.
 - [1.1.](https://github.com/mdilullo/kubernetes/tree/1.1/log_output)
 - [1.2.](https://github.com/mdilullo/kubernetes/tree/1.2/the_project)
 - [1.3.](https://github.com/mdilullo/kubernetes/tree/1.3/log_output)
-- [1.1.](https://github.com/mdilullo/kubernetes/tree/1.1)
-- [1.2.](https://github.com/mdilullo/kubernetes/tree/1.2)
-- [1.3.](https://github.com/mdilullo/kubernetes/tree/1.3)
-
-- [1.4.](https://github.com/mdilullo/kubernetes/tree/1.4)
-
-### Chapter 2
-
-- [1.5.](https://github.com/mdilullo/kubernetes/tree/1.5)
+- [1.4.](https://github.com/mdilullo/kubernetes/tree/1.4/the_project)
+- [1.5.](https://github.com/mdilullo/kubernetes/tree/1.5/the_project)
 
 ## Layout
 
 - One folder per application, each with its code, its manifests (`manifests/`) and its `README.md`.
-- One GitHub release per exercise, with the exercise number as the tag (for example `1.1`). Each exercise link opens the repository at that tag.
+- One GitHub release per exercise, with the exercise number as the tag (for example `1.1`). Each exercise link opens the exercise folder at that tag.
 
 ## Local tools
 

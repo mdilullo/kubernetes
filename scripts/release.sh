@@ -22,6 +22,7 @@ add_row() {
       next
     }
     mode == "append" && $0 == "### " h {
+      print $0
       in_chapter = 1
       next
     }
@@ -29,6 +30,16 @@ add_row() {
       print row
       print ""
       in_chapter = 0
+      print $0
+      next
+    }
+    in_chapter && /^$/ {
+      blanks++
+      next
+    }
+    in_chapter {
+      for (i = 0; i < blanks; i++) print ""
+      blanks = 0
       print $0
       next
     }
@@ -56,7 +67,7 @@ fi
 
 repo="$(gh repo view --json nameWithOwner --jq .nameWithOwner)"
 chapter="Chapter $(( ${ex%%.*} + 1 ))"
-row="- [$ex.](https://github.com/$repo/tree/$ex)"
+row="- [$ex.](https://github.com/$repo/tree/$ex/$dir)"
 add_row "$chapter" "$row"
 
 git commit -qm "Exercise $ex" README.md
