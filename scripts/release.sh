@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Usage: ./scripts/release.sh <exercise> <folder>
-# Adds the link to the README, commits, pushes and creates the release.
+# Creates the tag/release and adds the exercise link to the README.
 set -euo pipefail
 
 # Adds "row" at the end of the "### chapter" section of the README
@@ -56,9 +56,11 @@ fi
 
 repo="$(gh repo view --json nameWithOwner --jq .nameWithOwner)"
 chapter="Chapter $(( ${ex%%.*} + 1 ))"
-row="- [$ex.](https://github.com/$repo/tree/$ex/$dir)"
+row="- [$ex.](https://github.com/$repo/tree/$ex)"
 add_row "$chapter" "$row"
 
 git commit -qm "Exercise $ex" README.md
+git tag "$ex"
 git push -q origin HEAD
+git push -q origin "refs/tags/$ex"
 gh release create "$ex" --target "$(git rev-parse HEAD)" --title "$ex" --notes "Exercise $ex"
