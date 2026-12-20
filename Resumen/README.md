@@ -5,3 +5,4 @@ Study notes for [DevOps with Kubernetes 2026](https://courses.mooc.fi/org/uh-cs/
 ## Chapter 2: Kubernetes basics
 
 - [1. First deploy](cap2-01-first-deploy.md)
+- [3. Introduction to Networking](cap2-03-introduction-to-networking.md)
