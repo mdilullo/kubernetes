@@ -23,6 +23,20 @@ kubectl apply -f manifests/
 curl localhost:8081/status
 ```
 
+## Manifests (exercise 1.9)
+
+`log-output-ingress` now also routes `/pingpong` (Prefix) to the `ping-pong-svc` Service (port 80), so the ping-pong application (`ping_pong/`, `ping_pong:1.0`) is served at `http://localhost:8081/pingpong` on the same Ingress:
+
+```sh
+docker build -t ping_pong:1.0 ../ping_pong
+k3d image import ping_pong:1.0 -c mycluster
+kubectl apply -f ../ping_pong/manifests/
+kubectl apply -f manifests/
+curl localhost:8081/pingpong
+```
+
+Traefik routes by path, and `/pingpong` is more specific than `/`, so both apps coexist. Any other Ingress that also claims `/` (for example the `the-project-ingress` or the course material `dwk-material-ingress`) would conflict with this one, so only deploy one `/`-Ingress at a time.
+
 ## Run locally
 
 ```sh
