@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   name: log-output
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
       app: log-output
@@ -12,9 +12,27 @@ spec:
       labels:
         app: log-output
     spec:
+      volumes:
+        - name: shared-file
+          emptyDir: {}
       containers:
-        - name: log-output
-          image: log_output:1.0
+        - name: status
+          image: log_output_status:1.0
           imagePullPolicy: IfNotPresent
+          env:
+            - name: FILE
+              value: /usr/src/app/files/output.txt
           ports:
             - containerPort: 3000
+          volumeMounts:
+            - name: shared-file
+              mountPath: /usr/src/app/files
+        - name: logger
+          image: log_output_logger:1.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: FILE
+              value: /usr/src/app/files/output.txt
+          volumeMounts:
+            - name: shared-file
+              mountPath: /usr/src/app/files

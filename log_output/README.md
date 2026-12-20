@@ -1,6 +1,6 @@
 # log_output
 
-Node.js app for exercise 1.1 (and its declarative manifests for exercise 1.3): generates a random string on startup, stores it in memory and prints it every 5 seconds with a timestamp. It answers `pong N` (request counter) on port 3000, and `/status` returns the current timestamp and the random string.
+Node.js app for exercise 1.1 (and its declarative manifests for exercise 1.3): generates a random string on startup and prints it every 5 seconds with a timestamp. Since exercise 1.10 it is split into two containers in one pod: `logger/` writes the lines to a shared file and `status/` serves the file over HTTP on port 3000.
 
 ## Manifests (exercise 1.3)
 
@@ -36,6 +36,22 @@ curl localhost:8081/pingpong
 ```
 
 Traefik routes by path, and `/pingpong` is more specific than `/`, so both apps coexist. Any other Ingress that also claims `/` (for example the `the-project-ingress` or the course material `dwk-material-ingress`) would conflict with this one, so only deploy one `/`-Ingress at a time.
+
+## Manifests (exercise 1.10)
+
+The application is split into two containers in the same pod (1 replica):
+
+- `logger/` (`log_output_logger:1.0`): generates a random string on startup and appends `<timestamp>: <random string>` to `/usr/src/app/files/output.txt` every 5 seconds.
+- `status/` (`log_output_status:1.0`): serves the content of that file on every `GET` request (port 3000). `FILE` overrides the path.
+- `manifests/deployment.yaml`: both containers share an `emptyDir` volume mounted at `/usr/src/app/files` so they see the same file (this is the "communicating between containers" pattern). `manifests/service.yaml` is now a plain ClusterIP Service since `log-output-ingress` routes `/` to it.
+
+```sh
+docker build -t log_output_status:1.0 status
+docker build -t log_output_logger:1.0 logger
+k3d image import log_output_status:1.0 log_output_logger:1.0 -c mycluster
+kubectl apply -f manifests/
+curl localhost:8081/
+```
 
 ## Run locally
 
