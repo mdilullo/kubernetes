@@ -26,6 +26,7 @@ Deadline: **January 31, 2027**. Exercises from chapters 2 to 6.
 
 - [2.1.](https://github.com/mdilullo/kubernetes/tree/2.1/log_output)
 - [2.2.](https://github.com/mdilullo/kubernetes/tree/2.2/the_project)
+- [2.3.](https://github.com/mdilullo/kubernetes/tree/2.3/log_output)
 
 ## Layout
 
