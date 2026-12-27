@@ -65,6 +65,28 @@ kubectl apply -f ping_pong/manifests/ -f log_output/manifests/
 curl localhost:8081/pingpong && curl localhost:8081/
 ```
 
+## Manifests (exercise 2.1)
+
+- `status/` (`log_output_status:1.1`) gets the number of pongs over HTTP from the ping-pong application (`PINGS_URL`, default `http://ping-pong-svc/pings`) instead of reading a shared file. If ping-pong does not answer, it logs the error and shows `Ping / Pongs: unavailable`.
+- `GET /` returns only the latest logged line followed by the number of pongs.
+- `manifests/deployment.yaml`: the PersistentVolumeClaim shared with `ping-pong` is gone. `logger` and `status` still share a file, now through a pod-local `emptyDir`.
+
+From the repository root:
+
+```sh
+docker build -t log_output_status:1.1 log_output/status
+docker build -t log_output_logger:1.0 log_output/logger
+docker build -t ping_pong:1.1 ping_pong
+k3d image import log_output_status:1.1 log_output_logger:1.0 ping_pong:1.1 -c <cluster>
+kubectl apply -f ping_pong/manifests/ -f log_output/manifests/
+curl localhost:8081/pingpong && curl localhost:8081/
+```
+
+```
+2026-05-18T12:15:17.705Z: 1f0c9a7be2d34586.
+Ping / Pongs: 1
+```
+
 ## Run locally
 
 ```sh

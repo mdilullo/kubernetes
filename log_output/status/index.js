@@ -3,25 +3,32 @@ import http from "node:http";
 
 const PORT = process.env.PORT || 3000;
 const FILE = process.env.FILE || "/usr/src/app/files/output.txt";
-const PONGS_FILE = process.env.PONGS_FILE || "/usr/src/app/files/pongs";
+const PINGS_URL = process.env.PINGS_URL || "http://ping-pong-svc/pings";
 
-const server = http.createServer((req, res) => {
+function readLastLine() {
+  try {
+    return `${fs.readFileSync(FILE, "utf8").trimEnd().split("\n").at(-1)}.`;
+  } catch {
+    return "file not found yet";
+  }
+}
+
+async function fetchPongs() {
+  try {
+    const response = await fetch(PINGS_URL, { signal: AbortSignal.timeout(2000) });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return (await response.text()).trim();
+  } catch (error) {
+    console.error(`Could not get pongs from ${PINGS_URL}: ${error.cause?.message || error.message}`);
+    return "unavailable";
+  }
+}
+
+const server = http.createServer(async (req, res) => {
   if (req.method === "GET") {
-    let body;
-    try {
-      body = fs.readFileSync(FILE, "utf8");
-    } catch {
-      body = "file not found yet\n";
-    }
-    let pongs = "0";
-    try {
-      pongs = fs.readFileSync(PONGS_FILE, "utf8").trim();
-    } catch {
-      // no ping-pong requests yet
-    }
-    const output = `${body.trimEnd()}\n\nPing / Pongs: ${pongs}\n`;
+    const pongs = await fetchPongs();
     res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
-    res.end(output);
+    res.end(`${readLastLine()}\nPing / Pongs: ${pongs}\n`);
     return;
   }
 

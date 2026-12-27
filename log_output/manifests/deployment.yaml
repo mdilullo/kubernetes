@@ -14,17 +14,16 @@ spec:
     spec:
       volumes:
         - name: shared-data
-          persistentVolumeClaim:
-            claimName: dwk-pvc
+          emptyDir: {}
       containers:
         - name: status
-          image: log_output_status:1.0
+          image: log_output_status:1.1
           imagePullPolicy: IfNotPresent
           env:
             - name: FILE
               value: /usr/src/app/files/output.txt
-            - name: PONGS_FILE
-              value: /usr/src/app/files/pongs
+            - name: PINGS_URL
+              value: http://ping-pong-svc/pings
           ports:
             - containerPort: 3000
           volumeMounts:
