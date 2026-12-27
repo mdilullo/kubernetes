@@ -22,6 +22,10 @@ Deadline: **January 31, 2027**. Exercises from chapters 2 to 6.
 - [1.12.](https://github.com/mdilullo/kubernetes/tree/1.12/the_project)
 - [1.13.](https://github.com/mdilullo/kubernetes/tree/1.13/the_project)
 
+### Chapter 3
+
+- [2.1.](https://github.com/mdilullo/kubernetes/tree/2.1/log_output)
+
 ## Layout
 
 - One folder per application, each with its code, its manifests (`manifests/`) and its `README.md`.
