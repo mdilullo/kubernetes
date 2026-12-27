@@ -79,6 +79,26 @@ kubectl apply -f todo_backend/manifests/ -f the_project/manifests/
 
 Then open http://localhost:8081. If `the-project-pvc` stays `Pending` because the volume is `Released`, delete and recreate `the-project-pv`.
 
+## Manifests (exercise 2.4)
+
+Everything of the project now runs in the `project` namespace (`../namespaces/project.yaml`), set with `metadata.namespace` in the manifests of this application, `../todo_backend` and `../volumes/the-project-pvc.yaml`. The PersistentVolume `the-project-pv` has no namespace because it is a cluster-wide resource.
+
+A claim cannot be moved to another namespace, so it is deleted and created again. The volume must be recreated too: once `Released` it does not bind to a new claim. Its files stay on the node (`Retain`), so the cached image is kept.
+
+From the repository root (the first two commands remove the old copies from `default`):
+
+```sh
+kubectl delete deployment/the-project service/the-project-svc ingress/the-project-ingress deployment/todo-backend service/todo-backend-svc pvc/the-project-pvc -n default --ignore-not-found
+kubectl delete pv/the-project-pv --ignore-not-found
+kubectl delete ingress/log-output-ingress -n exercises --ignore-not-found
+kubectl apply -f namespaces/project.yaml
+kubectl apply -f volumes/the-project-pv.yaml -f volumes/the-project-pvc.yaml
+kubectl apply -f todo_backend/manifests/ -f the_project/manifests/
+kubectl get all,ingress,pvc -n project
+```
+
+`log-output-ingress` also claims `/`, even from another namespace, so only one of the two can be deployed at a time.
+
 ## Run locally
 
 ```sh
@@ -91,18 +111,17 @@ This serves only the page and the image: the todos need `todo_backend` behind th
 
 ## Deploy to k3d
 
+Build and import the images as in exercise 2.2, then apply the manifests as in exercise 2.4.
+
 ```sh
-k3d cluster create mycluster -p 8081:80@loadbalancer
-k3d image import the_project:1.0 -c mycluster
-kubectl apply -f manifests/
-kubectl logs -l app=the-project
+kubectl logs -n project -l app=the-project
 curl localhost:8081
 ```
 
 ## Verify in the cluster
 
 ```sh
-kubectl port-forward deployment/the-project 8080:3000
+kubectl port-forward -n project deployment/the-project 8080:3000
 curl localhost:8080
 ```
 

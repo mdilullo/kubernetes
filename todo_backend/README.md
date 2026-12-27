@@ -12,6 +12,10 @@ Node.js service for exercise 2.2: keeps the todos of `the_project`. It prints `S
 
 The Ingress lives in `the_project/manifests/ingress.yaml` (`the-project-ingress`), which routes `/todos` to `todo-backend-svc`. See `../the_project/README.md` to deploy both applications.
 
+## Manifests (exercise 2.4)
+
+The Deployment and the Service now run in the `project` namespace (`../namespaces/project.yaml`), together with `the_project`. See `../the_project/README.md` for the commands to move them from `default`.
+
 ## Run locally
 
 ```sh
