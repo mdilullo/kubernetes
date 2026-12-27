@@ -12,6 +12,7 @@ Repo for the MOOC.fi "DevOps with Kubernetes 2026" course exercises (chapters 2-
 ## Conventions and gotchas
 
 - Kubernetes resource names/labels cannot contain underscores: folder `log_output` deploys as Deployment `log-output`, Service `log-output-svc`, label `app=log-output`.
+- Exercise apps (`log_output`, `ping_pong` and later ones) run in the `exercises` namespace (`namespaces/exercises.yaml`): set `metadata.namespace` in every manifest and use `kubectl -n exercises`. The project (`the_project`, `todo_backend`) is kept out of it.
 - Images are tagged locally like `the_project:1.0` / `log_output:1.0` and must set `imagePullPolicy: IfNotPresent`; load them into k3d with `k3d image import <image> -c <cluster>` before `kubectl apply -f manifests/`.
 - Local k3d deploys need the Service's NodePort mapped on the load balancer, e.g. `k3d cluster create mycluster -p 30081:30081@loadbalancer` or `k3d cluster edit <cluster> --port-add 30081:30081@loadbalancer`. `log_output` uses nodePort 30080, `the_project` uses 30081.
 - Apps listen on `PORT` (default 3000) and log `Server started in port NNNN` on startup.

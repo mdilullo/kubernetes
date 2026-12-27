@@ -87,6 +87,22 @@ curl localhost:8081/pingpong && curl localhost:8081/
 Ping / Pongs: 1
 ```
 
+## Manifests (exercise 2.3)
+
+This application and `ping_pong` now run in the `exercises` namespace (`../namespaces/exercises.yaml`), set with `metadata.namespace` in every manifest. The Ingress is in the same namespace because it can only route to Services of its own namespace. `http://ping-pong-svc/pings` still works, since short Service names resolve inside the namespace of the pod.
+
+From the repository root (the first command removes the old copies from `default`):
+
+```sh
+kubectl delete deployment/log-output service/log-output-svc ingress/log-output-ingress deployment/ping-pong service/ping-pong-svc -n default --ignore-not-found
+kubectl apply -f namespaces/exercises.yaml
+kubectl apply -f ping_pong/manifests/ -f log_output/manifests/
+kubectl get all,ingress -n exercises
+curl localhost:8081/pingpong && curl localhost:8081/
+```
+
+`the-project-ingress` also claims `/`, even from another namespace, so delete it before deploying this one.
+
 ## Run locally
 
 ```sh
@@ -100,17 +116,18 @@ docker run --rm -p 3000:3000 log_output:1.0
 ```sh
 k3d cluster create mycluster -p 30080:30080@loadbalancer
 k3d image import log_output:1.0 -c mycluster
+kubectl apply -f ../namespaces/exercises.yaml
 kubectl apply -f manifests/
-kubectl logs -l app=log-output -f
+kubectl logs -n exercises -l app=log-output -f
 curl localhost:30080
 ```
 
 ## Restart and follow logs (exercise 1.3)
 
 ```sh
-kubectl rollout restart deployment/log-output
-kubectl rollout status deployment/log-output
-kubectl logs -l app=log-output -f --prefix
+kubectl rollout restart -n exercises deployment/log-output
+kubectl rollout status -n exercises deployment/log-output
+kubectl logs -n exercises -l app=log-output -f --prefix
 ```
 
 ## Clean up

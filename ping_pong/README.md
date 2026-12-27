@@ -20,6 +20,10 @@ The Ingress lives in `log_output/manifests/ingress.yaml` (`log-output-ingress`),
 - `GET /pings` returns the number of pongs served so far as plain text, without increasing it. `log_output` calls it inside the cluster at `http://ping-pong-svc/pings`; the Ingress does not route it here.
 - `manifests/deployment.yaml`: uses `ping_pong:1.1` and no longer mounts a volume. The counter is only in memory, so it goes back to 0 when the pod restarts.
 
+## Manifests (exercise 2.3)
+
+The Deployment and the Service now run in the `exercises` namespace (`../namespaces/exercises.yaml`), together with `log_output`. See `../log_output/README.md` for the commands to move them from `default`.
+
 ## Run locally
 
 ```sh
@@ -34,6 +38,7 @@ curl localhost:3000/pings
 
 ```sh
 k3d image import ping_pong:1.1 -c mycluster
+kubectl apply -f ../namespaces/exercises.yaml
 kubectl apply -f manifests/
 kubectl apply -f ../log_output/manifests/
 curl localhost:8081/pingpong
