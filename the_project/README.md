@@ -58,13 +58,36 @@ The page now has a todo UI (still static, no backend yet):
 - A `Send` button (`type="submit"`) inside the form — for now it only prevents the default submit and updates the counter.
 - A hardcoded list of existing todos (`Learn Kubernetes basics`, `Deploy the project to k3d`, `Cache the image on a persistent volume`).
 
+## Manifests (exercise 2.2)
+
+The todos now live in a new service, `../todo_backend` (`GET /todos` and `POST /todos`). This application still serves the page and the cached image.
+
+- `index.html`: the hardcoded list is gone. The browser loads the todos from `/todos`, and `Send` creates one with `POST /todos` and refreshes the list.
+- `manifests/ingress.yaml`: also routes `/todos` to `todo-backend-svc`, so the page and the API share the same origin.
+- `manifests/deployment.yaml`: uses `the_project:1.1`.
+
+From the repository root:
+
+```sh
+docker build -t the_project:1.1 the_project
+docker build -t todo_backend:1.0 todo_backend
+k3d image import the_project:1.1 todo_backend:1.0 -c <cluster>
+kubectl delete ingress log-output-ingress --ignore-not-found
+kubectl apply -f volumes/the-project-pv.yaml -f volumes/the-project-pvc.yaml
+kubectl apply -f todo_backend/manifests/ -f the_project/manifests/
+```
+
+Then open http://localhost:8081. If `the-project-pvc` stays `Pending` because the volume is `Released`, delete and recreate `the-project-pv`.
+
 ## Run locally
 
 ```sh
 cd the_project
-docker build -t the_project:1.0 .
-docker run --rm -p 3000:3000 the_project:1.0
+docker build -t the_project:1.1 .
+docker run --rm -p 3000:3000 the_project:1.1
 ```
+
+This serves only the page and the image: the todos need `todo_backend` behind the same Ingress.
 
 ## Deploy to k3d
 

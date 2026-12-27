@@ -4,7 +4,7 @@ Repo for the MOOC.fi "DevOps with Kubernetes 2026" course exercises (chapters 2-
 
 ## Layout
 
-- One folder per app: `log_output/` (ex. 1.1/1.3) and `the_project/` (ex. 1.2/1.4). Each holds a Node.js (ESM) `index.js`, `Dockerfile`, `package.json`, `manifests/`, and its own `README.md`.
+- One folder per app: `log_output/` (ex. 1.1/1.3) and `the_project/` (ex. 1.2/1.4). `todo_backend/` (ex. 2.2) stores the todos of `the_project`, whose Ingress routes `/todos` to it. Each holds a Node.js (ESM) `index.js`, `Dockerfile`, `package.json`, `manifests/`, and its own `README.md`.
 - `Resumen/`: Spanish study notes, one markdown file per course page. Docs/comments in this repo are English (see commit "keep docs in English").
 - `scripts/check-env.sh`: verifies `git docker kubectl k3d gh` are installed.
 - `scripts/release.sh <exercise> <folder>`: the publishing flow, see below.

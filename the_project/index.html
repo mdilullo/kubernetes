@@ -29,11 +29,7 @@
     <button type="submit">Send</button>
   </form>
   <p id="todo-hint" class="hint">0/140</p>
-  <ul id="todo-list">
-    <li>Learn Kubernetes basics</li>
-    <li>Deploy the project to k3d</li>
-    <li>Cache the image on a persistent volume</li>
-  </ul>
+  <ul id="todo-list"></ul>
 
   <img id="pic" src="/image" alt="Random picture from Lorem Picsum">
 
@@ -42,6 +38,36 @@
     const input = document.getElementById("todo-input");
     const hint = document.getElementById("todo-hint");
     const form = document.getElementById("todo-form");
+    const button = form.querySelector("button");
+    const list = document.getElementById("todo-list");
+
+    function showError(message) {
+      hint.classList.add("error");
+      hint.textContent = message;
+    }
+
+    async function request(options) {
+      const res = await fetch("/todos", options);
+      const data = await res.json().catch(() => null);
+      if (!res.ok || data === null) throw new Error(data?.error || `server responded ${res.status}`);
+      return data;
+    }
+
+    function renderTodos(todos) {
+      list.replaceChildren(...todos.map((todo) => {
+        const item = document.createElement("li");
+        item.textContent = todo.content;
+        return item;
+      }));
+    }
+
+    async function loadTodos() {
+      try {
+        renderTodos(await request());
+      } catch (err) {
+        showError(`Could not load the todos: ${err.message}`);
+      }
+    }
 
     function updateHint() {
       const len = input.value.length;
@@ -54,11 +80,29 @@
     }
 
     input.addEventListener("input", updateHint);
-    form.addEventListener("submit", (event) => {
+    form.addEventListener("submit", async (event) => {
       event.preventDefault();
-      updateHint();
+      const content = input.value.trim();
+      if (!content || content.length > MAX) return;
+
+      button.disabled = true;
+      try {
+        await request({
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ content }),
+        });
+        input.value = "";
+        updateHint();
+        await loadTodos();
+      } catch (err) {
+        showError(`Could not save the todo: ${err.message}`);
+      } finally {
+        button.disabled = false;
+      }
     });
     updateHint();
+    loadTodos();
   </script>
 </body>
 </html>
